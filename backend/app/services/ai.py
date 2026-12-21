@@ -7,6 +7,8 @@ the caller fall back to the manual form, the default effort or the plain metrics
 """
 
 import logging
+import math
+import time as clock
 from datetime import date, time
 from typing import Literal, Protocol
 
@@ -78,6 +80,9 @@ class AnthropicClient:
         return response.parsed_output
 
 
+OVERLOADED = (500, 503, 504)
+
+
 class GeminiClient:
     """Google Gemini through the google-genai SDK.
 
@@ -93,29 +98,45 @@ class GeminiClient:
         self._types = types
         self._errors = errors
         self.model = s.ai_model
-        self.client = genai.Client(
-            api_key=s.gemini_api_key or None,
-            http_options=types.HttpOptions(timeout=int(s.ai_timeout_seconds * 1000)),
-        )
+        self.client = genai.Client(api_key=s.gemini_api_key or None)
 
     def complete(self, system: str, prompt: str, schema: type[BaseModel]) -> BaseModel:
-        try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config=self._types.GenerateContentConfig(
-                    system_instruction=system,
-                    response_mime_type="application/json",
-                    response_schema=schema,
-                    max_output_tokens=2000,
-                ),
-            )
-        except self._errors.APIError as e:
-            raise AIUnavailable(f"provider error: {e.code}") from e
-        parsed = response.parsed
+        """Retries while Google is overloaded (common on the free tier; it says so within about
+        a second), but never beyond the time limit as a whole."""
+        end = clock.monotonic() + get_settings().ai_timeout_seconds
+        wait = 0.4
+        while True:
+            left = end - clock.monotonic()
+            try:
+                parsed = self._ask(system, prompt, schema, left).parsed
+                break
+            except self._errors.APIError as e:
+                left = end - clock.monotonic()
+                if e.code not in OVERLOADED or left < wait + 1:
+                    raise AIUnavailable(f"provider error: {e.code} {e.message}") from e
+            clock.sleep(wait)
+            wait *= 2
         if not isinstance(parsed, schema):
             raise AIUnavailable("no usable answer")
         return parsed
+
+    def _ask(self, system: str, prompt: str, schema: type[BaseModel], seconds: float):
+        return self.client.models.generate_content(
+            model=self.model,
+            contents=prompt,
+            config=self._types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_schema=schema,
+                max_output_tokens=2000,
+                http_options=self._types.HttpOptions(
+                    timeout=max(1, int(seconds * 1000)),
+                    # The SDK also sends our limit to Google, which rejects anything under 10 s
+                    # with a 400. We still stop waiting after our own limit.
+                    headers={"X-Server-Timeout": str(max(10, math.ceil(seconds)))},
+                ),
+            ),
+        )
 
 
 _client: LLMClient | None = None
@@ -152,13 +173,17 @@ def _call(system: str, prompt: str, schema: type[BaseModel]) -> BaseModel:
 
     if not limiter.budget_allowed():
         raise AIUnavailable("daily AI budget used up")
+    start = clock.monotonic()
     try:
-        return client.complete(system, prompt, schema)
-    except AIUnavailable:
+        answer = client.complete(system, prompt, schema)
+    except AIUnavailable as e:
+        log.warning("AI call failed after %.1f s: %s", clock.monotonic() - start, e)
         raise
     except Exception as e:  # a timeout or a bug in a provider class must not break the page
-        log.warning("AI call failed: %s", e)
+        log.warning("AI call failed after %.1f s: %r", clock.monotonic() - start, e)
         raise AIUnavailable(str(e)) from e
+    log.info("AI call answered in %.1f s", clock.monotonic() - start)  # NFR-06 timing log
+    return answer
 
 
 def _category(name: str | None) -> str | None:

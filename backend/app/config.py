@@ -33,7 +33,8 @@ class Settings(BaseSettings):
 
     ai_provider: str = "none"
     ai_model: str = "gemini-3.5-flash-lite"
-    ai_timeout_seconds: float = 5.0  # NFR-06: a draft in under 5 s, else the fallback
+    # NFR-06: the hard cut-off, then the fallback. Drafts normally take 1-4 s (target: < 5 s).
+    ai_timeout_seconds: float = 10.0
     ai_user_per_minute: int = 5
     ai_user_per_day: int = 50
     ai_daily_budget: int = 400  # all AI calls of the deployment per day (free-tier cap)

@@ -49,16 +49,18 @@ def run(limit: int | None = None, pause: float = 0.0, verbose: bool = True) -> f
     data = json.loads(CASES.read_text(encoding="utf-8"))
     today = date.fromisoformat(data["today"])
     cases = data["cases"][:limit] if limit else data["cases"]
-    correct = total = 0
+    correct = total = unanswered = answered_total = 0
     for i, case in enumerate(cases, 1):
         try:
             draft = ai.draft_job(case["text"], today)
             note = ""
         except ai.AIUnavailable as e:
             draft, note = None, f" (no draft: {e})"
+            unanswered += 1
         ok, n, wrong = score_case(case["expected"], draft)
         correct += ok
         total += n
+        answered_total += n if draft is not None else 0
         if verbose:
             mark = "ok  " if not wrong else "MISS"
             print(f"{mark} {i:2d}. {case['text'][:60]:60s} {', '.join(wrong)}{note}")
@@ -67,6 +69,10 @@ def run(limit: int | None = None, pause: float = 0.0, verbose: bool = True) -> f
     accuracy = correct / total if total else 0.0
     if verbose:
         print(f"\nField-level accuracy: {accuracy:.1%} ({correct}/{total}), target {TARGET:.0%}")
+        if unanswered:
+            only = correct / answered_total if answered_total else 0.0
+            print(f"No answer for {unanswered} of {len(cases)} cases (counted as wrong above).")
+            print(f"Accuracy of the answered cases alone: {only:.1%}")
     return accuracy
 
 
