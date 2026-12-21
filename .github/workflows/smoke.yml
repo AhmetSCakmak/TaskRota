@@ -1,0 +1,24 @@
+# FR-47: smoke tests against the deployed API after Render deploys main.
+name: Smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Wait for Render to deploy, then test
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "API_URL not set; skipping."; exit 0; fi
+          sleep 240
+          python backend/scripts/smoke_test.py "$API_URL"

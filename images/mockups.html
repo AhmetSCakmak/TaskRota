@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- Source of the mock-ups ui-01..ui-10.png. Open mockups.html?s=1 ... ?s=10 to see one screen. -->
+<html lang="en"><head><meta charset="utf-8"><title>TaskRota mock-ups</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2733;background:#f4f6f7;width:1200px}
+h1{font-size:22px}h2{font-size:15px;margin-bottom:10px}small,.m{color:#566473;font-size:12.5px}
+.app{display:flex;min-height:100vh}
+nav{width:218px;background:#fff;border-right:1px solid #dbe1e5;padding:18px 14px;display:flex;flex-direction:column;gap:3px;flex:none}
+nav .logo{font-weight:700;font-size:18px;color:#0b6b62;margin:0 8px 16px}
+nav a{padding:7px 9px;border-radius:7px;display:flex;justify-content:space-between;color:#1c2733}
+nav a.on{background:#dff1ee;color:#07564e;font-weight:600}
+nav .h{margin:16px 9px 4px;font-size:12px;color:#566473;display:flex;justify-content:space-between}
+nav .me{margin-top:auto;border-top:1px solid #dbe1e5;padding:12px 9px 0}
+main{flex:1;padding:22px 26px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.cols{display:flex;gap:18px;align-items:flex-start}.grow{flex:1;min-width:0}.side{width:282px;flex:none}
+.c{background:#fff;border:1px solid #dbe1e5;border-radius:10px;padding:15px 16px;margin-bottom:15px}
+.b{display:inline-block;border:1px solid #aeb9c1;background:#fff;border-radius:7px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.p{background:#0b6b62;border-color:#0b6b62;color:#fff;font-weight:600}.d{color:#a8201a;border-color:#d99a97}
+.badge{background:#a8201a;color:#fff;border-radius:9px;padding:0 7px;font-size:12px;font-weight:600}
+.tag{border-radius:5px;padding:1px 7px;font-size:12px;background:#e8edf0;white-space:nowrap}
+.ai{background:#ece6fa;color:#4b2e91}.late{background:#fbe3e1;color:#8f1a15;font-weight:600}.ok{background:#dff1ee;color:#07564e}
+.flat{background:#dcebfa;color:#174a7c}.club{background:#fdebd0;color:#7a4a05}
+.row{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #e9edf0}.row:first-of-type{border-top:0}
+.row .grow b{display:block}.box{width:18px;height:18px;border:1.5px solid #7b8a96;border-radius:4px;flex:none;text-align:center;line-height:16px;font-size:13px}
+.box.x{background:#0b6b62;border-color:#0b6b62;color:#fff}.done b,.st{text-decoration:line-through;color:#566473}
+.over{border-left:4px solid #a8201a;padding-left:10px}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:15px}.k .c{margin:0;padding:11px 15px}.k b{font-size:23px;display:block}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.in{border:1px solid #aeb9c1;border-radius:7px;padding:7px 10px;background:#fff;min-height:35px}.sel::after{content:"▾";float:right;color:#566473}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.seg{display:inline-flex;border:1px solid #aeb9c1;border-radius:7px;overflow:hidden;background:#fff}.seg span{padding:5px 13px;font-size:13px}.seg .on{background:#0b6b62;color:#fff;font-weight:600}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:12.5px;color:#566473;font-weight:600;padding:6px 8px}td{padding:7px 8px;border-top:1px solid #e9edf0}
+.cal{table-layout:fixed}.cal th{text-align:left}.cal td{border:1px solid #e1e6e9;height:74px;vertical-align:top;padding:4px 5px;font-size:12px}
+.cal td.o{background:#f8f9fa;color:#75818b}.cal td.t{outline:2px solid #0b6b62;outline-offset:-2px}
+.ev{display:block;border-radius:4px;padding:2px 5px;margin-top:3px;font-size:11.5px;line-height:1.3}
+.other{background:#edf0f2;color:#33414d}.open{background:#fff;border:1px dashed #7b8a96}
+.bar{height:15px;background:#0b6b62;border-radius:3px}.act{display:flex;gap:8px;margin-top:12px}
+.auth{display:flex;justify-content:center;padding:44px 0}.auth .c{width:430px;padding:26px 28px;margin:0}
+</style></head><body><script>
+const nav=(on,who)=>{const G={Mert:[['Kadıköy Flat',4],['Photography Club',8]],Elif:[['Kadıköy Flat',4]],Deniz:[['Volunteering Club',15],['Charity Event 2026',1,'new']]}[who];
+const R={Mert:1,Elif:0,Deniz:0}[who],N={Mert:'Mert',Elif:'Elif',Deniz:'Deniz'}[who];
+return `<nav><div class="logo">TaskRota</div>${['My jobs','My calendar','History & stats','Swap requests'].map(x=>`<a class="${x==on?'on':''}"><span>${x}</span>${x=='Swap requests'&&R?`<span class="badge">${R}</span>`:''}</a>`).join('')}
+<div class="h"><span>My groups</span><span class="b" style="padding:0 7px">+</span></div>${G.map(g=>`<a class="${g[0]==on?'on':''}"><span>${g[0]} ${g[2]?'<span class="tag ok">new</span>':''}</span><small>${g[1]}</small></a>`).join('')}
+<a style="color:#07564e">Join group</a><div class="me"><b>${N}</b><br><small>Profile · Help · Log out</small></div></nav>`};
+const page=(on,who,body)=>`<div class="app">${nav(on,who)}<main>${body}</main></div>`;
+const job=(t,g,f,nx,e,d,cls='',x='')=>`<div class="row ${cls}"><span class="box ${cls=='done'?'x':''}">${cls=='done'?'✓':''}</span><div class="grow"><b>${t}</b><small><span class="tag ${g=='Kadıköy Flat'?'flat':'club'}">${g}</span> ${f}${nx?' · next: '+nx:''}</small></div><span class="tag">Effort ${e}/5</span><div style="width:150px;text-align:right">${d}</div>${cls=='done'?'<span class="b">Undo</span>':'<span class="b">Swap</span>'}</div>`;
+function cal(ev){let h='<table class="cal"><tr>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<th>${d}</th>`).join('')+'</tr>';
+for(let w=0;w<5;w++){h+='<tr>';for(let d=0;d<7;d++){const n=w*7+d;const lab=n==0?'30 Nov':n>31?(n-31)+' Jan':n;h+=`<td class="${n==0||n>31?'o':''} ${n==16?'t':''}">${lab}${n==16?' · today':''}${(ev[n]||[]).map(e=>`<span class="ev ${e[1]}">${e[0]}</span>`).join('')}</td>`}h+='</tr>'}return h+'</table>'}
+const calhead=`<div class="head" style="margin-bottom:10px;align-items:center"><div><span class="b">‹</span> <b style="margin:0 8px">December 2026</b> <span class="b">›</span> <span class="b">Today</span></div><div class="seg"><span class="on">Month</span><span>Week</span></div></div>`;
+const quick=(g,t)=>`<div class="c"><h2>AI quick-add</h2><div style="display:flex;gap:9px"><div class="in grow" style="color:${t?'#1c2733':'#566473'}">${t||'Describe a job, e.g. “Take out the bins every Monday evening”'}</div>${g?`<div class="in sel" style="width:150px">${g}</div>`:''}<span class="b p" style="padding:7px 13px">Draft job</span></div></div>`;
+const S={
+1:()=>`<div class="auth"><div class="c"><div style="font-weight:700;font-size:20px;color:#0b6b62;margin-bottom:12px">TaskRota</div><h1>Create your account</h1>
+<div class="two"><div><label>First name</label><div class="in">Elif</div></div><div><label>Last name</label><div class="in">Yılmaz</div></div></div>
+<label>E-mail</label><div class="in" style="border-color:#a8201a">elif@example</div><div style="color:#a8201a;font-size:12.5px;margin-top:3px">Enter a complete e-mail address, e.g. name@example.com</div>
+<label>Password</label><div class="in">••••••••••••</div>
+<div class="b p" style="display:block;text-align:center;margin-top:20px;padding:9px">Create account</div><div style="margin-top:14px;text-align:center">Already have an account? <u style="color:#07564e">Log in</u></div></div></div>`,
+2:()=>page('My jobs','Mert',`<div class="head"><div><h1>My jobs</h1><small>Wednesday, 16 December 2026, 10:00</small></div><span class="b p">New job</span></div>
+<div class="k"><div class="c"><b>2</b>due today</div><div class="c"><b>5</b>due this week</div><div class="c"><b style="color:#a8201a">1</b>overdue</div><div class="c"><b>5</b>done this month</div></div>
+${quick('Kadıköy Flat')}<div class="cols"><div class="grow"><div class="c"><div class="head" style="margin-bottom:8px"><div class="in sel" style="width:170px">All groups</div><div class="seg"><span class="on">All</span><span>Recurring</span><span>One-time</span></div></div>
+<h2 style="color:#a8201a;margin-top:8px">Overdue</h2>${job('Water the plants','Kadıköy Flat','weekly','Ayşe',1,'Tue 15 Dec, 20:00<br><span class="tag late">14 hours late</span>','over')}
+<h2 style="margin-top:14px">Today</h2>${job('Charge camera batteries','Photography Club','weekly','Zehra',1,'18:00')}${job('Renew studio booking','Photography Club','one-time','',1,'Done at 09:12','done')}
+<h2 style="margin-top:14px">Later this week</h2>${job('Vacuum the hallway','Kadıköy Flat','weekly','Ayşe',3,'Fri 18 Dec, 20:00')}${job('Open the studio','Photography Club','weekly','Onur',2,'Sat 19 Dec, 10:00')}</div></div>
+<div class="side"><div class="c"><h2>Swap request</h2>Burak asks you to take <b>Take out the bins</b> (Mon 21 Dec).<br><small>Your December effort share: 23 % → 25 %</small><div class="act"><span class="b p">Accept</span><span class="b">Decline</span></div></div>
+<div class="c"><h2>Week of 7–13 December</h2><span class="tag ai">AI-generated</span> <span class="tag flat">Kadıköy Flat</span><p style="margin:8px 0">Mert carried most of the effort with three jobs, including the bathroom. Burak had no turn this week.</p><table><tr><td>Mert</td><td>58 %</td></tr><tr><td>Elif</td><td>33 %</td></tr><tr><td>Ayşe</td><td>8 %</td></tr><tr><td>Burak</td><td>0 %</td></tr></table><small>Fair share: 25 %</small></div>
+<div class="c"><h2>Open jobs</h2>2 open jobs in your groups.<br><u style="color:#07564e">Browse open jobs</u></div></div></div>`),
+3:()=>page('My jobs','Elif',`<div class="head"><h1>My jobs</h1><span class="b p">New job</span></div>${quick('Kadıköy Flat','Take out the bins every Monday evening, rotate between everyone')}
+<div class="c" style="border:2px solid #7a5bc7"><div class="head" style="margin-bottom:0"><h2>Review the draft</h2><span class="tag ai">AI suggestion</span></div><small>Nothing is saved until you select “Create job”. You can change every field.</small>
+<label>Title</label><div class="in">Take out the bins</div><label>Description</label><div class="in">Take out all bins on Monday evening.</div>
+<div class="three"><div><label>Type</label><div class="in sel">Recurring</div></div><div><label>Frequency</label><div class="in sel">Weekly, on Monday</div></div><div><label>Due time</label><div class="in">20:00</div></div>
+<div><label>Start date</label><div class="in">Mon 2 Nov 2026</div></div><div><label>Category</label><div class="in sel">Waste</div></div><div><label>Effort (1–5)</label><div class="seg"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div></div>
+<label>Rotation</label><div class="in">☑ Elif &nbsp; ☑ Mert &nbsp; ☑ Ayşe &nbsp; ☑ Burak &nbsp; <small>(all members)</small></div>
+<div class="act" style="margin-top:18px"><span class="b p">Create job</span><span class="b">Cancel</span></div></div>
+<div class="c" style="background:#fff8e6;border-color:#d9b65a"><b>Shown instead when the AI does not answer:</b> “AI is not available right now. We opened the normal job form and put your text in the description.”</div>`),
+4:()=>page('Volunteering Club','Deniz',`<div class="head"><div><h1>New job</h1><small>Volunteering Club</small></div></div><div class="c" style="max-width:720px">
+<label style="margin-top:0">Title (required)</label><div class="in">Print posters</div><label>Description</label><div class="in" style="min-height:62px">Print 30 A3 posters for the charity event and leave them in the club room.</div>
+<label>Type</label><div class="seg"><span class="on">One-time</span><span>Recurring</span></div>
+<div class="two"><div><label>Due date (required)</label><div class="in">Wed 23 Dec 2026</div></div><div><label>Due time (required)</label><div class="in">17:00</div></div></div>
+<label>Assignee</label><div class="in sel">Nobody yet: post as open job</div>
+<div class="two"><div><label>Category <span class="tag ai">AI suggestion</span></label><div class="in sel">Admin</div></div><div><label>Effort (1–5) <span class="tag ai">AI suggestion</span></label><div class="seg"><span>1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span></div></div></div>
+<div class="act" style="margin-top:20px"><span class="b p">Save job</span><span class="b">Cancel</span></div></div>
+<div class="c" style="max-width:720px"><h2>When “Recurring” is selected, these fields replace due date and assignee</h2><div class="three"><div><label>Frequency</label><div class="in sel">Weekly</div></div><div><label>Start date</label><div class="in"></div></div><div><label>Due time</label><div class="in"></div></div></div><label>Rotation participants</label><div class="in">☑ All members</div></div>`),
+5:()=>page('Kadıköy Flat','Elif',`<div class="head"><div><h1>Kadıköy Flat</h1><small>You are the owner · 4 members · 5 recurring jobs · current week 14–20 December</small></div><div><span class="b p">New job</span> <span class="b">Group settings</span></div></div>
+${quick('')}<div class="c">${calhead}${cal(flat)}<div style="margin-top:9px"><span class="tag flat">Your turn</span> <span class="tag">Other member</span> <span class="tag late">Overdue</span> <span class="tag" style="background:#fff;border:1px dashed #7b8a96">Open</span> <span class="st">Done</span> <small>&nbsp; Daily jobs are not shown in the month view.</small></div></div>
+<div class="cols"><div class="grow c"><h2>Open jobs</h2><div class="row"><div class="grow"><b>Buy light bulbs</b><small>One-time · Shopping · due Sun 20 Dec, 18:00</small></div><span class="tag">Effort 1/5</span><span class="b p">Claim</span></div></div>
+<div class="grow c"><h2>Members and effort share in December</h2><table>${[['Elif (you)','owner','57 %',''],['Mert','member','30 %',1],['Ayşe','member','9 %',1],['Burak','member','4 %',1]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="text-align:right">${r[3]?'<span class="b d">Remove</span>':'&nbsp;'}</td></tr>`).join('')}</table></div></div>`),
+6:()=>page('Charity Event 2026','Deniz',`<div class="head"><div><h1>Charity Event 2026 <span class="tag ok">new</span></h1><small>You are the owner · 1 member · 0 recurring jobs</small></div></div>
+<div class="c"><h2>Set up your group</h2><div class="row"><span class="box x">✓</span><span class="st">Create the group</span></div><div class="row"><span class="box"></span><span class="grow">Invite members</span></div><div class="row"><span class="box"></span><span class="grow">Add your first job</span><span class="b">New job</span></div></div>
+<div class="cols"><div class="grow"><div class="c"><h2>Invite members</h2><label>Invite code</label><div style="display:flex;gap:8px"><div class="in grow" style="font-family:monospace;font-size:16px;letter-spacing:2px">K7QM-4XTB</div><span class="b" style="padding:7px 11px">Copy</span><span class="b" style="padding:7px 11px">Copy invite link</span></div><div class="act"><span class="b">Regenerate code</span><small style="align-self:center">The old code stops working.</small></div>
+<label>Invite by email</label><div style="display:flex;gap:8px"><div class="in grow" style="color:#566473">name@example.com</div><span class="b p" style="padding:7px 13px">Send</span></div>
+<h2 style="margin-top:18px">Pending invites</h2><div class="row"><div class="grow"><b>onur@example.com</b><small>Sent 2 hours ago · expires in 7 days</small></div><span class="b">Cancel</span></div></div></div>
+<div class="grow"><div class="c"><h2>Group settings</h2><label>Group name</label><div class="in">Charity Event 2026</div><p style="margin-top:13px">☑ AI suggestions (quick add, effort)</p><p style="margin-top:6px">☐ Weekly AI summary email</p><div class="act"><span class="b p">Save settings</span></div></div>
+<div class="c" style="border-color:#d99a97"><h2 style="color:#a8201a">Danger zone</h2>Deleting the group removes its jobs and history for all members. This cannot be undone.<div class="act"><span class="b d">Delete group</span></div></div></div></div>`),
+7:()=>page('My calendar','Mert',`<div class="head"><h1>My calendar</h1></div><div class="cols"><div class="grow c">${calhead}${cal(mine)}</div>
+<div class="side" style="width:225px"><div class="c"><h2>Today</h2><div class="row"><div class="grow"><b>Charge camera batteries</b><small>18:00 · Photography Club</small></div></div><div class="row done"><div class="grow"><b>Renew studio booking</b><small>Done at 09:12 · Photography Club</small></div></div><div class="act"><span class="b">Open in My jobs</span></div></div>
+<div class="c"><h2>Show groups</h2><p>☑ <span class="tag flat">Kadıköy Flat</span></p><p style="margin-top:7px">☑ <span class="tag club">Photography Club</span></p><p style="margin-top:14px">☐ Also show other members' turns</p></div><small>Turns are planned 5 weeks ahead.</small></div></div>`),
+8:()=>page('Swap requests','Mert',`<div class="head"><h1>Swap requests</h1></div><div class="cols"><div class="grow">
+<div class="c"><h2>Waiting for you <span class="badge">1</span></h2><b>Burak</b> <span class="tag flat">Kadıköy Flat</span> <small>sent 1 hour ago</small><table style="margin:8px 0"><tr><td style="width:120px">You take</td><td><b>Take out the bins</b>, Mon 21 Dec, 21:00, effort 1/5</td></tr><tr><td>You give</td><td><span class="in sel" style="display:inline-block;width:260px;min-height:0;padding:4px 9px">Nothing in return</span></td></tr><tr><td>Message</td><td>“I'm visiting my family on Monday.”</td></tr><tr><td>Your effort share</td><td>December: 23 % → <b>25 %</b></td></tr></table><div class="act"><span class="b p">Accept</span><span class="b">Decline</span></div></div>
+<div class="c"><h2>Sent by you</h2><div class="row"><div class="grow"><b>Vacuum the hallway, Fri 18 Dec</b><small>Swap with Ayşe for “Clean the kitchen”, Thu 17 Dec · sent yesterday</small></div><span class="tag">pending</span><span class="b">Cancel</span></div></div>
+<div class="c"><h2>Past requests</h2><table><tr><th>Request</th><th>With</th><th>Status</th></tr><tr><td>Swap: Return borrowed tripod, 8 Dec</td><td>Everyone</td><td><span class="tag">expired</span></td></tr><tr><td>Skip: Clean the kitchen, 12 Nov</td><td>Group owner</td><td><span class="tag ok">accepted</span></td></tr></table></div></div>
+<div class="side" style="width:320px"><div class="c"><h2>New request</h2><div class="seg"><span class="on">Swap</span><span>Skip</span></div><label>Your job</label><div class="in sel">Open the studio, Sat 19 Dec</div><label>Swap with</label><div class="in sel">Anyone in the group</div><label>Their job you'll take</label><div class="in sel">Let them choose</div><label>Message (optional)</label><div class="in" style="min-height:62px">I have a shift on Saturday morning.</div><div class="act"><span class="b p">Send request</span></div></div></div></div>`),
+9:()=>page('History & stats','Mert',`<div class="head"><h1>History & stats</h1><div style="display:flex;gap:9px"><div class="in sel" style="width:160px">Kadıköy Flat</div><div class="in sel" style="width:150px">Last 30 days</div></div></div>
+<div class="k"><div class="c"><b>21 of 22</b>jobs completed</div><div class="c"><b>90 %</b>on time, 2 late</div><div class="c"><b>1 / 0</b>swaps / skips</div><div class="c"><b>24 %</b>your effort share (fair: 25 %)</div></div>
+<div class="cols"><div class="grow c"><h2>Effort points per member</h2><div style="position:relative;padding-top:18px">${[['Elif',14,6],['Ayşe',12,6],['Mert (you)',11,5],['Burak',8,4]].map(r=>`<div style="display:flex;align-items:center;margin-bottom:9px"><span style="width:85px">${r[0]}</span><div style="width:${r[1]*18}px" class="bar"></div><span style="margin-left:10px;background:#fff;position:relative;z-index:2;padding:0 3px"><b>${r[1]}</b> <small>${r[2]} jobs</small></span></div>`).join('')}<div style="position:absolute;left:${85+11.25*18}px;top:15px;bottom:4px;border-left:2px dashed #a8201a"></div><small style="position:absolute;left:${85+11.25*18-58}px;top:-5px;color:#a8201a">Fair share: 11.25</small></div></div>
+<div class="c" style="width:300px"><h2>Your completed jobs by category</h2><table>${[['Cleaning',2],['Kitchen',1],['Plants',1],['Waste',1]].map(r=>`<tr><td style="width:80px">${r[0]}</td><td><div class="bar" style="width:${r[1]*60}px"></div></td><td>${r[1]}</td></tr>`).join('')}</table></div></div>
+<div class="c"><div class="head" style="margin-bottom:6px"><h2>Completion history</h2><div class="seg"><span class="on">Everyone</span><span>Only me</span></div></div><table><tr><th>Completed</th><th>Job</th><th>Done by</th><th>Effort</th><th>Status</th></tr>
+${[['14 Dec, 20:40','Take out the bins','Ayşe',1,'on time','ok'],['13 Dec, 16:05','Buy dish soap','Ayşe',1,'on time','ok'],['12 Dec, 15:30','Clean the bathroom','Mert',4,'on time','ok'],['11 Dec, 19:10','Vacuum the hallway','Elif',3,'on time','ok'],['11 Dec, 18:20','Clean the kitchen','Mert',2,'1 day late','late'],['9 Dec, 08:45','Water the plants','Elif',1,'1 day late','late'],['7 Dec, 20:15','Take out the bins','Mert',1,'on time','ok'],['5 Dec, 17:00','Clean the bathroom','Elif',4,'on time','ok'],['4 Dec, 19:30','Vacuum the hallway','Elif',3,'on time','ok','swapped from Burak']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}/5</td><td><span class="tag ${r[5]}">${r[4]}</span> ${r[6]?`<span class="tag">${r[6]}</span>`:''}</td></tr>`).join('')}</table><div class="act"><span class="b">Load more</span></div></div>`),
+10:()=>page('','Mert',`<div class="head"><h1>Profile</h1></div><div class="c" style="background:#dff1ee;border-color:#8cc7bf;max-width:640px;padding:9px 16px">Profile updated</div>
+<div class="c" style="max-width:640px"><h2>Personal data</h2><div class="two"><div><label>First name</label><div class="in">Mert</div></div><div><label>Last name</label><div class="in">Kaya</div></div></div><label>E-mail</label><div class="in">mert@example.com</div>
+<h2 style="margin-top:20px">E-mail notifications</h2><p>☑ Remind me before a job is due and when it is overdue</p><p style="margin-top:7px">☐ Send me the weekly group summary</p><div class="act"><span class="b p">Save changes</span></div></div>
+<div class="c" style="max-width:640px"><h2>Change password</h2><label>Current password</label><div class="in" style="border-color:#a8201a">••••••••</div><div style="color:#a8201a;font-size:12.5px;margin-top:3px">The current password is not correct. Your password was not changed.</div><label>New password</label><div class="in">••••••••••••</div><div class="act"><span class="b">Change password</span></div></div>`)};
+// Rotation in join order Elif, Mert, Ayşe, Burak (a swap changed only the assignee of 4 Dec)
+const O=['Elif','Mert','Ayşe','Burak'];const flat={},mine={};
+const add=(m,n,x)=>(m[n]=m[n]||[]).push(x);
+[['Take out the bins',0,0],['Water the plants',1,3],['Clean the kitchen',3,0],['Vacuum the hallway',4,3],['Clean the bathroom',5,0]].forEach(([t,s,f])=>{for(let w=0;w<5;w++){const n=s+7*w;if(n>33)continue;let who=O[(f+w)%4];if(n==4)who='Elif';
+const done=n<=14,late=n==15;add(flat,n,[`${t} · ${who}`,(late?'late':who=='Elif'?'flat':'other')+(done?' st':'')]);if(who=='Mert')add(mine,n,[t,(late?'late':'flat')+(done?' st':'')]);}});
+add(flat,13,['Buy dish soap · Ayşe','other st']);add(flat,20,['Buy light bulbs · open','open']);
+add(mine,9,['Return borrowed tripod','club st']);add(mine,16,['Charge camera batteries','club']);add(mine,16,['Renew studio booking','club st']);add(mine,19,['Open the studio','club']);
+document.body.innerHTML=S[new URLSearchParams(location.search).get('s')||2]();
+</script></body></html>

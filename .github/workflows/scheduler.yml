@@ -1,0 +1,24 @@
+# Wakes the free API every 30 minutes and runs the scheduler once (FR-48), so reminders and
+# new turns happen even when nobody uses the site. Needs repository secrets API_URL
+# (e.g. https://taskrota-api.onrender.com/api) and SCHEDULER_TOKEN (copied from Render).
+name: Scheduler
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run scheduler
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          SCHEDULER_TOKEN: ${{ secrets.SCHEDULER_TOKEN }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$SCHEDULER_TOKEN" ]; then
+            echo "API_URL or SCHEDULER_TOKEN not set; skipping."; exit 0
+          fi
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 \
+            -X POST -H "X-Scheduler-Token: $SCHEDULER_TOKEN" "$API_URL/internal/scheduler/run"
