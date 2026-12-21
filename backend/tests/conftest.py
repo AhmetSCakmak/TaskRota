@@ -9,7 +9,6 @@ from datetime import datetime  # noqa: E402
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app import db as dbmod  # noqa: E402
 from app.db import Base, make_engine  # noqa: E402
@@ -21,17 +20,26 @@ from app.timeutil import freeze  # noqa: E402
 NOW = datetime(2026, 12, 16, 6, 0)
 
 
-@pytest.fixture
-def engine():
-    from sqlalchemy import create_engine, event
+@pytest.fixture(autouse=True)
+def cheap_password_hashes(monkeypatch):
+    """Real bcrypt with the lowest cost: registering users dominated the test run time."""
+    import bcrypt
 
-    eng = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+    gensalt = bcrypt.gensalt
+    monkeypatch.setattr(bcrypt, "gensalt", lambda: gensalt(rounds=4))
+
+
+@pytest.fixture
+def engine(tmp_path):
+    """A database file per test, so each request has its own connection as in production.
+    (One shared in-memory connection is not safe for the simultaneous-claim test.)"""
+    from sqlalchemy import event
+
+    eng = make_engine(f"sqlite:///{tmp_path / 'test.db'}")
 
     @event.listens_for(eng, "connect")
-    def _fk(conn, _):
-        conn.execute("PRAGMA foreign_keys=ON")
+    def _fast(conn, _):
+        conn.execute("PRAGMA synchronous=OFF")  # throw-away data, no need to wait for the disk
 
     Base.metadata.create_all(eng)
     yield eng
@@ -46,7 +54,10 @@ def client(engine, monkeypatch):
     monkeypatch.setattr(dbmod, "engine", engine)
     monkeypatch.setattr(dbmod, "SessionLocal", Session)
     import app.main as main
+    import app.migrate as migrate
 
+    # The engine fixture already made the tables.
+    monkeypatch.setattr(migrate, "upgrade_sqlite", lambda *a: None)
     monkeypatch.setattr(main, "engine", engine)
     monkeypatch.setattr(main, "SessionLocal", Session)
     freeze(NOW)
@@ -59,9 +70,6 @@ def client(engine, monkeypatch):
         c.Session = Session
         yield c
     freeze(None)
-
-
-_ = make_engine  # keep import used
 
 
 class Api:
