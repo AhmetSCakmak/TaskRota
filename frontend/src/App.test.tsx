@@ -1,6 +1,138 @@
-import { render } from '@testing-library/react'
-import App from './App'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { HttpResponse, http } from 'msw'
+import { group, instance, myJobs } from './api/mocks/data'
+import { server } from './api/mocks/server'
+import { renderApp } from './test-utils'
 
-test('App renders without crashing', () => {
-  render(<App />)
+test('logged-out users are sent to the login page', async () => {
+  renderApp('/', { loggedIn: false })
+  expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+})
+
+test('wrong login shows the error; a correct one opens My jobs', async () => {
+  const user = userEvent.setup()
+  renderApp('/login', { loggedIn: false })
+  await user.type(await screen.findByLabelText('E-mail'), 'mert@example.com')
+  await user.type(screen.getByLabelText('Password'), 'wrongpass')
+  await user.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect e-mail or password')
+  await user.clear(screen.getByLabelText('Password'))
+  await user.type(screen.getByLabelText('Password'), 'password123')
+  await user.click(screen.getByRole('button', { name: 'Log in' }))
+  expect(await screen.findByRole('heading', { name: 'My jobs' })).toBeInTheDocument()
+})
+
+test('My jobs shows counts, sections and how late an overdue job is', async () => {
+  renderApp('/')
+  expect(await screen.findByText('Water the plants')).toBeInTheDocument()
+  expect(screen.getByText('Overdue')).toBeInTheDocument()
+  expect(screen.getByText('1 day late')).toBeInTheDocument()
+  expect(screen.getByText('due this week').previousSibling).toHaveTextContent('2')
+  expect(screen.getAllByText(/next: Ayşe/)).toHaveLength(2)
+})
+
+test('ticking a job marks it done', async () => {
+  const user = userEvent.setup()
+  let called = false
+  server.use(
+    http.post('*/api/instances/10/done', () => {
+      called = true
+      return HttpResponse.json(instance({ status: 'done' }))
+    }),
+  )
+  renderApp('/')
+  await user.click(await screen.findByRole('checkbox', { name: 'Mark as done: Water the plants' }))
+  await waitFor(() => expect(called).toBe(true))
+})
+
+test('another member\'s job has no "Mark as done" or "Swap"', async () => {
+  server.use(
+    http.get('*/api/me/jobs', () =>
+      HttpResponse.json({ ...myJobs, overdue_items: [instance({ can_complete: false })], today_items: [] }),
+    ),
+  )
+  renderApp('/')
+  await screen.findByText('Water the plants')
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Swap' })).not.toBeInTheDocument()
+})
+
+test('AI quick-add shows an editable draft and saves nothing until confirmed', async () => {
+  const user = userEvent.setup()
+  let created: unknown = null
+  server.use(
+    http.post('*/api/ai/quick-add', () =>
+      HttpResponse.json({
+        ok: true,
+        message: null,
+        fallback_description: null,
+        draft: {
+          title: 'Take out the bins', description: null, job_type: 'recurring', frequency: 'weekly',
+          due_date: '2026-12-17', due_time: '20:00:00', category: 'Waste', effort_rating: 2,
+          uses_all_members: true,
+        },
+      }),
+    ),
+    http.post('*/api/groups/1/jobs', async ({ request }) => {
+      created = await request.json()
+      return HttpResponse.json({}, { status: 201 })
+    }),
+  )
+  renderApp('/')
+  await user.type(await screen.findByLabelText('Describe a job'), 'bins every thursday 8pm')
+  await user.click(screen.getByRole('button', { name: 'Draft job' }))
+  const dialog = await screen.findByRole('dialog', { name: 'New job' })
+  expect(within(dialog).getByText('AI draft')).toBeInTheDocument()
+  expect(within(dialog).getByLabelText('Title')).toHaveValue('Take out the bins')
+  expect(created).toBeNull()
+  await user.clear(within(dialog).getByLabelText('Title'))
+  await user.type(within(dialog).getByLabelText('Title'), 'Bins')
+  await waitFor(() => expect(within(dialog).getByRole('checkbox', { name: 'Ayşe' })).toBeChecked())
+  await user.click(within(dialog).getByRole('button', { name: 'Save job' }))
+  await waitFor(() => expect(created).toMatchObject({ title: 'Bins', frequency: 'weekly', start_date: '2026-12-17', due_time: '20:00', category: 'Waste' }))
+})
+
+test('when AI fails the normal form opens with the text as description', async () => {
+  const user = userEvent.setup()
+  server.use(
+    http.post('*/api/ai/quick-add', () =>
+      HttpResponse.json({ ok: false, draft: null, fallback_description: 'do the bins', message: 'AI could not create a draft.' }),
+    ),
+  )
+  renderApp('/')
+  await user.type(await screen.findByLabelText('Describe a job'), 'do the bins')
+  await user.click(screen.getByRole('button', { name: 'Draft job' }))
+  const dialog = await screen.findByRole('dialog', { name: 'New job' })
+  expect(within(dialog).getByText('AI could not create a draft.')).toBeInTheDocument()
+  expect(within(dialog).getByLabelText('Description (optional)')).toHaveValue('do the bins')
+})
+
+test('members do not see owner-only actions on the group page', async () => {
+  renderApp('/groups/1')
+  expect(await screen.findByRole('heading', { name: 'Kadıköy Flat' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Group settings' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+})
+
+test('the owner sees Group settings and Remove buttons', async () => {
+  server.use(http.get('*/api/groups/1', () => HttpResponse.json({ ...group, role: 'owner' })))
+  renderApp('/groups/1')
+  expect(await screen.findByRole('button', { name: 'Group settings' })).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(2)
+})
+
+test('over the AI limit the normal form opens with the text', async () => {
+  const user = userEvent.setup()
+  server.use(
+    http.post('*/api/ai/quick-add', () =>
+      HttpResponse.json({ detail: 'You have used AI quick-add a lot recently.' }, { status: 429 }),
+    ),
+  )
+  renderApp('/')
+  await user.type(await screen.findByLabelText('Describe a job'), 'water plants')
+  await user.click(screen.getByRole('button', { name: 'Draft job' }))
+  const dialog = await screen.findByRole('dialog', { name: 'New job' })
+  expect(within(dialog).getByText(/used AI quick-add a lot/)).toBeInTheDocument()
+  expect(within(dialog).getByLabelText('Description (optional)')).toHaveValue('water plants')
 })
