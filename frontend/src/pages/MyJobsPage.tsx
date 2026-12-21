@@ -81,11 +81,13 @@ export default function MyJobsPage() {
           {!d ? <Loading /> : (
             <>
               <Section title="Overdue" tone="text-red-700" items={filter(d.overdue_items)} onChange={reloadAll} />
-              <Section title="Today" items={filter(d.today_items)} onChange={reloadAll} todayView />
+              <Section title="Today" items={filter(d.today_items.filter((i) => i.status !== 'done'))} onChange={reloadAll} todayView />
               <Section title="Later this week" items={filter(d.later_items)} onChange={reloadAll} />
-              {d.overdue_items.length + d.today_items.length + d.later_items.length === 0 && (
+              {d.overdue_items.length + d.today_items.filter((i) => i.status !== 'done').length + d.later_items.length === 0 && (
                 <Empty>Nothing for you this week. 🎉</Empty>
               )}
+              {/* FR-19: jobs done today stay until midnight, crossed out, so they can be undone */}
+              <Section title="Done today" tone="text-muted" items={filter(d.today_items.filter((i) => i.status === 'done'))} onChange={reloadAll} />
             </>
           )}
         </Card>

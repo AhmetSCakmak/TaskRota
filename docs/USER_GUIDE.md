@@ -15,7 +15,8 @@ club or a project team. The same guide, with the same screenshots, is in the app
 ![My jobs](../frontend/public/guide/my-jobs.png)
 
 - Your turns from all groups: **Overdue**, **Today** and **Later this week**.
-- Tick a job when it is done; you can undo it for 24 hours.
+- Tick a job when it is done. It moves to **Done today** at the bottom, where you can undo it until
+  midnight.
 - Filter by group or by type (recurring / one-time).
 - The side panels show a swap request waiting for you, the weekly summary and open jobs.
 

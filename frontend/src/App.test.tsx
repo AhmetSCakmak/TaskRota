@@ -136,3 +136,25 @@ test('over the AI limit the normal form opens with the text', async () => {
   expect(within(dialog).getByText(/used AI quick-add a lot/)).toBeInTheDocument()
   expect(within(dialog).getByLabelText('Description (optional)')).toHaveValue('water plants')
 })
+
+test('a finished overdue job leaves Overdue and can be undone under Done today', async () => {
+  const user = userEvent.setup()
+  let done = true
+  const finished = instance({ status: 'done', is_overdue: false, done_at: '2026-12-16T09:00:00', can_complete: false })
+  server.use(
+    http.get('*/api/me/jobs', () =>
+      HttpResponse.json({ ...myJobs, overdue_items: done ? [] : [instance()], today_items: done ? [finished] : [] }),
+    ),
+    http.post('*/api/instances/10/undo', () => {
+      done = false
+      return HttpResponse.json(instance())
+    }),
+  )
+  renderApp('/')
+  expect(await screen.findByRole('heading', { name: 'Done today' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Overdue' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Today' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Undo done: Water the plants' }))
+  expect(await screen.findByRole('heading', { name: 'Overdue' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Done today' })).not.toBeInTheDocument()
+})

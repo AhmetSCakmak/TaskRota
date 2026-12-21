@@ -69,6 +69,7 @@ export default function InstanceRow({
           </>
         )}
       </div>
+      {done && <Button size="sm" onClick={toggle} aria-label={`Undo done: ${inst.title}`}>Undo</Button>}
       {!done && inst.can_complete && <Button size="sm" onClick={() => setSwap(true)}>Swap</Button>}
       {swap && (
         <SwapDialog

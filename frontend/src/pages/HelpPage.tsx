@@ -18,7 +18,7 @@ const sections: { id: string; title: string; image?: string; body: string[] }[] 
     image: 'my-jobs',
     body: [
       'Your turns from all groups, sorted into Overdue, Today and Later this week. The tiles count what is due and what you have done this month.',
-      'Tick a job when you have done it. You can undo it for 24 hours. Overdue jobs are marked red with how late they are.',
+      'Tick a job when you have done it. It moves to “Done today” at the bottom, where you can undo it until midnight. Overdue jobs are marked red with how late they are.',
       'Use the filters to show one group, or only recurring or one-time jobs.',
     ],
   },
