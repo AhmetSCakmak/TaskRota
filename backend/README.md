@@ -94,3 +94,6 @@ Claude is still supported: `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` and
 
 `EMAIL_BACKEND=console` logs e-mails instead of sending them. Set `EMAIL_BACKEND=smtp` and the
 `SMTP_*` values to send real e-mail.
+
+On Render's free plan use Brevo with `SMTP_PORT=2525` (set in `render.yaml`): Render blocks ports
+25, 465 and 587 there, so Gmail works only locally. Failed e-mails are in the API's log.

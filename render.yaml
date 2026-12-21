@@ -51,10 +51,13 @@ services:
         sync: false
       - key: EMAIL_BACKEND
         value: smtp
+      # Render's free plan blocks the usual SMTP ports (25, 465, 587), so Gmail does not work
+      # there. Brevo also accepts port 2525. SMTP_USER and SMTP_PASSWORD are the login and the
+      # SMTP key from Brevo's SMTP page; EMAIL_FROM must be a sender verified in Brevo.
       - key: SMTP_HOST
-        sync: false
+        value: smtp-relay.brevo.com
       - key: SMTP_PORT
-        value: "587"
+        value: "2525"
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASSWORD

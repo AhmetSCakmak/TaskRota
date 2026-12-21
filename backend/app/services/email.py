@@ -39,6 +39,10 @@ def send_email(to: str, subject: str, body: str) -> None:
                     smtp.login(s.smtp_user, s.smtp_password)
                 smtp.send_message(msg)
         except (OSError, smtplib.SMTPException) as e:
+            # Logged here because "Forgot password?" must not tell the visitor about it.
+            log.error(
+                "E-mail via %s:%s failed: %s: %s", s.smtp_host, s.smtp_port, type(e).__name__, e
+            )
             raise EmailError(str(e)) from e
     else:
         log.info("E-mail to %s: %s", to, subject)

@@ -30,3 +30,25 @@ def test_force_https_redirects_plain_http(monkeypatch):
     assert r.status_code == 308 and r.headers["location"].startswith("https://")
     ok = c.get("/api/health", headers={"X-Forwarded-Proto": "https"})
     assert ok.status_code == 200 and "max-age" in ok.headers["strict-transport-security"]
+
+
+def test_failed_email_is_logged_and_reset_stays_silent(client, make_user, monkeypatch):
+    import smtplib
+
+    from app.services import email
+
+    logged = []
+    monkeypatch.setattr(email.log, "error", lambda msg, *a: logged.append(msg % a))
+    monkeypatch.setattr(get_settings(), "email_backend", "smtp")
+    monkeypatch.setattr(get_settings(), "smtp_host", "smtp.example.com")
+
+    def blocked(*a, **kw):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(smtplib, "SMTP", blocked)
+    u = make_user()
+    known = client.post("/api/auth/password-reset", json={"email": u.user["email"]})
+    unknown = client.post("/api/auth/password-reset", json={"email": "nobody@example.com"})
+    assert known.status_code == unknown.status_code == 202 and known.json() == unknown.json()
+    assert len(logged) == 1 and "TimeoutError" in logged[0]
+    assert u.post("/me/codes", {"purpose": "change_password"}).status_code == 502
