@@ -30,6 +30,7 @@ const sections: { id: string; title: string; image?: string; body: string[] }[] 
       'Press “New job”. A one-time job has a due date and can be assigned to someone or left open; anyone can then claim it on the group page.',
       'A recurring job repeats daily, weekly or monthly and rotates among the members you tick. When everyone is ticked, new members join the rotation automatically.',
       'AI quick-add: describe the job in your own words and press “Draft job”. Check the AI draft and press “Save job”; nothing is saved before that. If the AI cannot help, the normal form opens with your text.',
+      'Suggest jobs: on the group page, under “Jobs”, the AI suggests new jobs that go with the ones the group already has. Press “Add” to open an idea in the form, or “Dismiss” to hide it.',
       'Effort goes from 1 (a few minutes) to 5 (hours of work). It decides each member’s effort share.',
     ],
   },

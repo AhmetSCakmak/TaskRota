@@ -8,6 +8,7 @@ import type {
   Job,
   JobInput,
   MyJobs,
+  NewJobsResult,
   QuickAddResult,
   RequestLists,
   Stats,
@@ -116,6 +117,9 @@ export const history = {
 export const ai = {
   quickAdd: (group_id: number, text: string) =>
     data<QuickAddResult>(api.post('/ai/quick-add', { group_id, text }, { timeout: 30000 })),
+  /** Ideas for new jobs based on the group's jobs; `exclude` holds titles already shown. */
+  newJobs: (group_id: number, exclude: string[]) =>
+    data<NewJobsResult>(api.post('/ai/new-jobs', { group_id, exclude }, { timeout: 30000 })),
   suggest: (group_id: number, title: string, description?: string | null) =>
     data<{ category: string | null; effort_rating: number; from_ai: boolean }>(
       api.post('/ai/suggest', { group_id, title, description }),

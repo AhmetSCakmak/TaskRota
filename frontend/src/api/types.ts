@@ -205,6 +205,17 @@ export interface QuickAddResult {
   message: string | null
 }
 
+export interface JobIdea {
+  reason: string
+  draft: AIDraft
+}
+
+export interface NewJobsResult {
+  ok: boolean
+  ideas: JobIdea[]
+  message: string | null
+}
+
 export interface WeeklySummary {
   group_id: number
   group_name: string

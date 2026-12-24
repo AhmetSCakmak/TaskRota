@@ -7,6 +7,7 @@ import type { Group, Instance, Job } from '../api/types'
 import Calendar from '../components/Calendar'
 import JobForm from '../components/JobForm'
 import QuickAdd from '../components/QuickAdd'
+import SuggestJobs from '../components/SuggestJobs'
 import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select } from '../components/ui'
 import { useAuth } from '../features/auth/AuthContext'
 import { useAppData } from '../features/AppData'
@@ -105,6 +106,7 @@ export default function GroupPage() {
                 ))}
               </ul>
             )}
+            {group.ai_enabled && !!jobList.data?.length && <SuggestJobs key={id} groupId={id} onSaved={reload} />}
           </Card>
         </div>
         <div className="flex flex-col gap-6">
@@ -263,7 +265,7 @@ function SettingsDialog({ group, onClose, onChanged, onDeleted }: { group: Group
           <Field label="Group name">{(id) => <Input id={id} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />}</Field>
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-1 size-4 accent-brand" checked={f.ai_enabled} onChange={(e) => setF({ ...f, ai_enabled: e.target.checked })} />
-            <span>AI suggestions<span className="block text-sm text-muted">Quick-add, category and effort suggestions and the weekly AI summary. When off, nothing from this group is sent to the AI provider.</span></span>
+            <span>AI suggestions<span className="block text-sm text-muted">Quick-add, ideas for new jobs, category and effort suggestions and the weekly AI summary. When off, nothing from this group is sent to the AI provider.</span></span>
           </label>
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-1 size-4 accent-brand" checked={f.summary_email_enabled} onChange={(e) => setF({ ...f, summary_email_enabled: e.target.checked })} />

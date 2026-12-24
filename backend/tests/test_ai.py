@@ -203,3 +203,99 @@ def test_gemini_does_not_retry_other_errors(gemini_server):
     with pytest.raises(ai.AIUnavailable, match="429"):
         gemini_server.ask()
     assert len(gemini_server.deadlines) == 1
+
+
+# ---------- ideas for new jobs ----------
+
+IDEA = {
+    "title": "Clean the bin",
+    "description": None,
+    "job_type": "recurring",
+    "frequency": "monthly",
+    "category": "waste",
+    "effort_rating": 2,
+    "reason": "Goes with taking out the bins.",
+}
+
+
+class FakeIdeas(Fake):
+    def complete(self, system, prompt, schema):
+        self.prompt = prompt
+        return super().complete(system, prompt, schema)
+
+
+@pytest.fixture
+def ideas(flat):
+    """A group with one job, and a fake AI whose ideas the test can set."""
+    g, (elif_, *_) = flat
+    job = {
+        "title": "Take out the bins",
+        "description": "Door code 4711",
+        "category": "Waste",
+        "job_type": "recurring",
+        "frequency": "weekly",
+        "start_date": "2026-12-17",
+        "due_time": "20:00",
+    }
+    assert elif_.post(f"/groups/{g['group_id']}/jobs", job).status_code == 201
+    f = FakeIdeas({"ideas": [IDEA]})
+    ai.set_client(f)
+    yield f
+    ai.set_client(None)
+
+
+def test_new_jobs_suggests_and_saves_nothing(flat, ideas):
+    g, (elif_, *_) = flat
+    r = elif_.post("/ai/new-jobs", {"group_id": g["group_id"], "exclude": ["Buy bags"]}).json()
+    assert r["ok"] and [i["draft"]["title"] for i in r["ideas"]] == ["Clean the bin"]
+    assert r["ideas"][0]["draft"]["category"] == "Waste"
+    assert len(elif_.get(f"/groups/{g['group_id']}/jobs").json()) == 1
+    # NFR-04: titles go out; descriptions and people do not
+    assert "Take out the bins" in ideas.prompt and "Buy bags" in ideas.prompt
+    for private in ("4711", "Elif", "Mert", "example.com"):
+        assert private not in ideas.prompt
+
+
+def test_new_jobs_leaves_out_repeats_and_invalid_ideas(flat, ideas):
+    g, (elif_, *_) = flat
+    ideas.answer = {
+        "ideas": [
+            {**IDEA, "title": " take OUT  the bins "},
+            {**IDEA, "title": "Seen before"},
+            {**IDEA, "title": "No frequency", "frequency": None},
+            {**IDEA, "title": "Too hard", "effort_rating": 9},
+            {**IDEA, "title": ""},
+            *({**IDEA, "title": f"Idea {n}"} for n in (1, 1, 2, 3, 4, 5, 6)),
+        ]
+    }
+    r = elif_.post("/ai/new-jobs", {"group_id": g["group_id"], "exclude": ["seen before"]}).json()
+    assert [i["draft"]["title"] for i in r["ideas"]] == [f"Idea {n}" for n in range(1, 6)]
+
+
+@pytest.mark.parametrize("answer,error", [({"ideas": []}, None), (None, RuntimeError("boom"))])
+def test_new_jobs_failure_gives_a_message(flat, ideas, answer, error):
+    g, (elif_, *_) = flat
+    ideas.answer, ideas.error = answer, error
+    r = elif_.post("/ai/new-jobs", {"group_id": g["group_id"]}).json()
+    assert r["ok"] is False and r["ideas"] == [] and "Try again" in r["message"]
+
+
+def test_new_jobs_is_not_called_when_off_empty_or_not_a_member(flat, ideas, make_user):
+    g, (elif_, *_) = flat
+    assert make_user("Zoe").post("/ai/new-jobs", {"group_id": g["group_id"]}).status_code == 404
+    empty = elif_.post("/groups", {"name": "Empty"}).json()
+    r = elif_.post("/ai/new-jobs", {"group_id": empty["group_id"]}).json()
+    assert r["ok"] is False and "Add a job first" in r["message"]
+    elif_.patch(f"/groups/{g['group_id']}", {"ai_enabled": False})
+    r = elif_.post("/ai/new-jobs", {"group_id": g["group_id"]}).json()
+    assert r["ok"] is False and "turned off" in r["message"]
+    assert ideas.calls == 0
+
+
+def test_new_jobs_counts_towards_the_ai_limit(flat, ideas, monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "ai_user_per_minute", 1)
+    g, (elif_, *_) = flat
+    assert elif_.post("/ai/new-jobs", {"group_id": g["group_id"]}).status_code == 200
+    assert elif_.post("/ai/new-jobs", {"group_id": g["group_id"]}).status_code == 429

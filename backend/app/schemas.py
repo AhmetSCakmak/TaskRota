@@ -1,5 +1,5 @@
 from datetime import date, datetime, time
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
@@ -362,6 +362,23 @@ class QuickAddOut(BaseModel):
     ok: bool
     draft: AIDraft | None = None
     fallback_description: str | None = None
+    message: str | None = None
+
+
+class NewJobsIn(BaseModel):
+    group_id: int
+    # Titles already shown to the user, so asking again gives other ideas.
+    exclude: list[Annotated[str, Field(max_length=120)]] = Field(default=[], max_length=50)
+
+
+class JobIdea(BaseModel):
+    reason: str = Field(min_length=1, max_length=300)
+    draft: AIDraft  # without a date; the user picks one in the form
+
+
+class NewJobsOut(BaseModel):
+    ok: bool
+    ideas: list[JobIdea] = []
     message: str | None = None
 
 

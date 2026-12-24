@@ -29,6 +29,8 @@ club or a project team. The same guide, with the same screenshots, is in the app
 - **AI quick-add:** describe a job in your own words and press *Draft job*. The draft is labelled
   *AI draft*; check it and press *Save job*. Nothing is saved before that. If the AI cannot help,
   the normal form opens with your text.
+- **Suggest jobs:** on the group page, under *Jobs*, the AI suggests new jobs that go with the ones
+  the group already has. Press *Add* to open an idea in the form, or *Dismiss* to hide it.
 - **Effort** 1–5 decides each member's effort share.
 
 ## 4. The group page
