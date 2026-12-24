@@ -220,7 +220,7 @@ IDEA = {
 
 class FakeIdeas(Fake):
     def complete(self, system, prompt, schema):
-        self.prompt = prompt
+        self.system, self.prompt = system, prompt
         return super().complete(system, prompt, schema)
 
 
@@ -250,6 +250,7 @@ def test_new_jobs_suggests_and_saves_nothing(flat, ideas):
     assert r["ok"] and [i["draft"]["title"] for i in r["ideas"]] == ["Clean the bin"]
     assert r["ideas"][0]["draft"]["category"] == "Waste"
     assert len(elif_.get(f"/groups/{g['group_id']}/jobs").json()) == 1
+    assert "If the titles are unclear" in ideas.system  # else Gemini picks e.g. German
     # NFR-04: titles go out; descriptions and people do not
     assert "Take out the bins" in ideas.prompt and "Buy bags" in ideas.prompt
     for private in ("4711", "Elif", "Mert", "example.com"):
