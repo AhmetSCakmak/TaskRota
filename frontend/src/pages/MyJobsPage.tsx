@@ -65,7 +65,7 @@ export default function MyJobsPage() {
         </div>
       )}
       <div className="mb-6"><QuickAdd onSaved={reloadAll} /></div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <Select aria-label="Filter by group" className="w-60" value={groupId ?? ''} onChange={(e) => setGroupId(e.target.value ? Number(e.target.value) : undefined)}>

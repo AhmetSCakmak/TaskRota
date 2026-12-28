@@ -7,7 +7,10 @@ import SwapDialog from './SwapDialog'
 import { Badge, Button } from './ui'
 import { cx, groupTone } from '../lib/style'
 
-/** One turn on "My jobs": tick to mark done, undo, swap (FR-19, FR-21, FR-22). */
+/**
+ * One turn on "My jobs": tick to mark done, undo, swap (FR-19, FR-21, FR-22).
+ * Below xl the effort, due time and button go on a second line, under the title.
+ */
 export default function InstanceRow({
   inst,
   onChange,
@@ -48,7 +51,7 @@ export default function InstanceRow({
           aria-label={done ? `Undo: ${inst.title}` : `Mark as done: ${inst.title}`}
         />
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 basis-[calc(100%-2rem)] wrap-break-word xl:flex-1">
         <div className={cx('font-semibold', done && 'text-muted line-through')}>{inst.title}</div>
         <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <Badge tone={groupTone(inst.group_id)}>{inst.group_name}</Badge>
@@ -58,8 +61,8 @@ export default function InstanceRow({
         </div>
         {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
       </div>
-      <Badge>Effort {inst.effort_rating}/5</Badge>
-      <div className="w-40 text-right">
+      <span className="ml-8 xl:ml-0"><Badge>Effort {inst.effort_rating}/5</Badge></span>
+      <div className="flex-1 text-sm xl:w-40 xl:flex-none xl:text-right xl:text-base">
         {done && inst.done_at ? (
           <span>Done at {time(utcDate(inst.done_at))}</span>
         ) : (
