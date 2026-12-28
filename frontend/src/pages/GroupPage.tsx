@@ -81,7 +81,7 @@ export default function GroupPage() {
       <Card className="mb-6">
         <Calendar mode="group" viewerId={user!.user_id} load={(f, t) => instances.ofGroup(id, f, t)} reloadKey={`${id}-${tick}`} />
       </Card>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-6">
           <Card title="Open jobs">
             <div id="open-jobs" />
@@ -226,8 +226,8 @@ function InvitePanel({ group }: { group: Group }) {
           <h3 className="mt-4 mb-1 font-semibold">Pending invitations</h3>
           <ul>
             {inv.data.map((i) => (
-              <li key={i.invitation_id} className="flex items-center justify-between border-t border-line py-2">
-                <span>{i.email} <span className="text-sm text-muted">· sent {utcDate(i.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></span>
+              <li key={i.invitation_id} className="flex items-center justify-between gap-3 border-t border-line py-2">
+                <span className="min-w-0 wrap-anywhere">{i.email} <span className="text-sm text-muted">· sent {utcDate(i.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></span>
                 {(group.role === 'owner' || i.invited_by === user!.user_id) && (
                   <Button size="sm" onClick={() => groups.cancelInvitation(group.group_id, i.invitation_id).then(inv.reload)}>Cancel</Button>
                 )}

@@ -195,7 +195,7 @@ export default function JobForm({ groupId, draft, fallbackText, notice, job, ins
         {f.job_type === 'one-time' ? (
           (!editing || instance) && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Due date">{(id) => <Input id={id} type="date" required value={f.due_date} onChange={(e) => set('due_date', e.target.value)} />}</Field>
                 <Field label="Due time">{(id) => <Input id={id} type="time" required value={f.due_time} onChange={(e) => set('due_time', e.target.value)} />}</Field>
               </div>
@@ -211,7 +211,7 @@ export default function JobForm({ groupId, draft, fallbackText, notice, job, ins
           )
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {!editing && (
                 <Field label="Repeats">
                   {(id) => (

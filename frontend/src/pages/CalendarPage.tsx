@@ -24,7 +24,7 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader title="My calendar" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <Card>
           <Calendar mode="groups" viewerId={user!.user_id} load={load} reloadKey={`${hidden.join()}-${others}`} />
         </Card>

@@ -40,11 +40,11 @@ export default function HistoryPage() {
         </Select>
         <Segmented label="Period" value={days} onChange={setDays} options={[...PERIODS]} />
         {days === 'custom' && (
-          <div className="flex items-center gap-2">
+          <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:w-auto">
             <label htmlFor="range-from">From</label>
-            <Input id="range-from" type="date" className="w-auto" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
+            <Input id="range-from" type="date" className="sm:w-auto" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} />
             <label htmlFor="range-to">to</label>
-            <Input id="range-to" type="date" className="w-auto" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
+            <Input id="range-to" type="date" className="sm:w-auto" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} />
           </div>
         )}
       </div>
